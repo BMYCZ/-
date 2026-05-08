@@ -1,0 +1,70 @@
+使用方法
+直接运行 EXE（推荐）
+确保目标电脑已安装 Tesseract OCR 及中文语言包（见“运行环境”）。
+
+下载发布包中的 auto_fill.exe。
+
+打开要填写的腾讯文档收集表页面，使其在当前窗口可见。
+
+以管理员身份运行 auto_fill.exe（避免键鼠模拟权限不足）。
+
+按照提示输入 QQ 号（纯数字）、姓名/CN、手机号（11位纯数字）。
+
+确认信息无误后输入 y，程序将自动开始填写。
+
+源码运行
+bash
+# 克隆或下载项目
+cd auto_fill_qq_doc
+pip install -r requirements.txt
+python auto_fill.py
+自定义与扩展
+增加或修改标签别名
+编辑脚本中的 LABEL_CANDIDATES 字典，在每个字段的列表中添加可能出现的标签文字，支持中文、英文、大小写变体。
+
+调整定位偏移（若输入框点不准）
+修改 get_scaled_pixels() 函数中的基准偏移值（默认 30），或直接修改 offset_xy 的计算公式。
+
+修改重试次数
+修改 main() 中的 max_retries 变量（默认 100）。
+
+打包为独立 EXE
+bash
+pip install pyinstaller
+pyinstaller -F -w auto_fill.py --hidden-import=win32gui --hidden-import=win32process
+生成的文件在 dist/ 文件夹内。
+注意：EXE 仍需要目标电脑预装 Tesseract OCR。如需便携分发，可将 Tesseract 便携版置于 EXE 同目录，并将脚本中的 tesseract_cmd 改为相对路径，再重新打包。
+
+常见问题
+1. 运行提示“Tesseract not found”
+确认已安装 Tesseract OCR，且安装路径与脚本中 pytesseract.tesseract_cmd 一致（默认 C:\Program Files\Tesseract-OCR\tesseract.exe）。
+
+2. OCR 识别失败或找不到标签
+
+确保收集表窗口完全可见，未被其他窗口遮挡。
+
+尝试将 Windows 显示缩放设置为 100%。
+
+检查 Tesseract 语言包是否包含 chi_sim（命令行输入 tesseract --list-langs 查看）。
+
+3. 鼠标点击位置偏移
+
+通常因为屏幕缩放非 100% 或分辨率差异。脚本已自动按屏幕宽度缩放偏移量。若仍偏移，可尝试调整 get_scaled_pixels() 中的基准值。
+
+4. 提交按钮未找到
+
+若表单的提交按钮文字不是“提交”“提交表单”“立即提交”“确认提交”，可手动编辑 main() 中最后的提交关键词列表。
+
+5. 权限问题导致键鼠模拟失败
+
+请以管理员身份运行程序。
+
+项目结构
+text
+├── auto_fill.py         # 主程序
+├── README.md            # 本文件
+└── requirements.txt     # Python 依赖（可选）
+开源协议
+本项目基于 MIT 协议开源，但附加非商业使用限制。详情请参阅源码头部的法律声明。
+
+本工具仅用于帮助个人提高填表效率，请勿用于任何违规收集、骚扰他人或商业用途。
